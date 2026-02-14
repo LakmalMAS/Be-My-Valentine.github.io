@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will you be my Valentine?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap');
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            overflow: hidden; /* Prevent scrolling when button moves */
+        }
+
+        /* Animations copied from the React version */
+        @keyframes confetti {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+        .animate-confetti {
+            animation: confetti linear infinite;
+            position: absolute;
+            z-index: 0;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-bounce-in {
+            animation: bounceIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .fade-in {
+            animation: fadeIn 1s ease-in;
+        }
+
+        .btn-transition {
+            transition: all 0.2s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-pink-100 flex flex-col items-center justify-center p-4 relative">
+
+    <!-- VIEW 1: THE QUESTION -->
+    <div id="view-question" class="text-center z-10 fade-in w-full max-w-2xl">
+        <div class="mb-8">
+            <!-- First uploaded image -->
+            <img 
+              src="images.jpg" 
+              alt="Cute cat shy fingers" 
+              class="w-48 h-48 mx-auto object-cover rounded-full drop-shadow-lg border-4 border-white"
+              onerror="this.src='https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExMGIwZGE1N2Y4ZadbMzZjZGE5NTQxNTcwZGM1ZGUyZGEyN2U5MyZlcD12MV9pbnRlcm5hbF9naWZzX2dpZklkJmN0PXM/cLS1cfxvGOPVpf9w3y/giphy.gif'"
+            />
+        </div>
+
+        <h1 class="text-4xl md:text-6xl font-bold text-pink-600 mb-8 drop-shadow-sm leading-tight">
+            Will you be my Valentine? 🌹
+        </h1>
+
+        <div class="flex gap-8 justify-center items-center h-32 relative">
+            <!-- YES Button -->
+            <button
+              id="yes-btn"
+              class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-full text-xl shadow-lg transform hover:scale-110 transition-all duration-200 flex items-center gap-2 z-20"
+            >
+              Yes <i data-lucide="heart" class="w-5 h-5 fill-current"></i>
+            </button>
+
+            <!-- NO Button -->
+            <button
+              id="no-btn"
+              class="bg-red-500 text-white font-bold py-3 px-8 rounded-full text-xl shadow-lg whitespace-nowrap z-50 cursor-pointer btn-transition absolute md:static"
+            >
+              No
+            </button>
+        </div>
+        
+        <p class="mt-12 text-pink-400 text-sm opacity-60">
+            (Don't even try clicking the red one...)
+        </p>
+    </div>
+
+    <!-- VIEW 2: ANGRY MODE -->
+    <div id="view-angry" class="hidden text-center bg-red-50 p-8 rounded-3xl border-4 border-red-500 shadow-2xl z-50 max-w-lg w-full absolute">
+        <h1 class="text-3xl md:text-5xl font-extrabold text-red-600 mb-6 uppercase tracking-widest leading-tight">
+            Stop messing with me! 💢
+        </h1>
+        
+        <div class="relative w-full aspect-square max-w-sm mx-auto overflow-hidden rounded-xl border-4 border-red-300 shadow-inner bg-black">
+             <!-- Second uploaded image -->
+            <img 
+              src="cat-gun.png" 
+              alt="Angry Cat with Gun Meme" 
+              class="w-full h-full object-cover"
+              onerror="this.src='https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExOTVlYjJjMzI1YjJjMzI1YjJjMzI1YjJjMzI1YjJjMzI1YjJjMzI1YiZlcD12MV9pbnRlcm5hbF9naWZzX2dpZklkJmN0PWc/C9x8gXo5KnZnq/giphy.gif'"
+            />
+        </div>
+        <p class="mt-4 text-red-400 font-bold">Resuming in 3...</p>
+    </div>
+
+    <!-- VIEW 3: SUCCESS -->
+    <div id="view-success" class="hidden text-center w-full max-w-2xl z-20">
+        <h1 class="text-5xl md:text-7xl font-bold text-pink-600 mb-6 animate-bounce-in">
+            YAY! I knew it! ❤️
+        </h1>
+        
+        <div class="flex justify-center mb-8">
+            <img 
+              src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExM2I1ZGE1N2Y4ZGE1N2Y4ZGE1N2Y4ZGE1N2Y4ZGE1N2Y4ZGE1N2Y/T86i6yDyOYz7J6dPhf/giphy.gif" 
+              alt="Happy Cat Hug" 
+              class="w-64 h-64 object-contain rounded-2xl shadow-2xl"
+            />
+        </div>
+
+        <p class="text-2xl text-pink-800 font-medium">
+             Best decision you ever made! 🥰
+        </p>
+        
+        <!-- Confetti Container -->
+        <div id="confetti-container" class="fixed inset-0 pointer-events-none z-0"></div>
+    </div>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // State Variables
+        let hoverCount = 0;
+        const noBtn = document.getElementById('no-btn');
+        const yesBtn = document.getElementById('yes-btn');
+        const viewQuestion = document.getElementById('view-question');
+        const viewAngry = document.getElementById('view-angry');
+        const viewSuccess = document.getElementById('view-success');
+        const confettiContainer = document.getElementById('confetti-container');
+
+        // Logic to move the No button
+        function moveButton() {
+            hoverCount++;
+
+            // Trigger Angry Mode after 5 attempts
+            if (hoverCount === 5) {
+                showAngryMode();
+                return;
+            }
+
+            // Get viewport dimensions
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+            
+            // Button dimensions (approximate)
+            const btnWidth = 100;
+            const btnHeight = 50;
+
+            // Calculate safe boundaries
+            const maxLeft = viewportWidth - btnWidth - 20;
+            const maxTop = viewportHeight - btnHeight - 20;
+
+            // Generate random position
+            const randomLeft = Math.max(20, Math.floor(Math.random() * maxLeft));
+            const randomTop = Math.max(20, Math.floor(Math.random() * maxTop));
+
+            // Apply new position
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = randomLeft + 'px';
+            noBtn.style.top = randomTop + 'px';
+        }
+
+        // Show Angry Mode
+        function showAngryMode() {
+            viewQuestion.classList.add('hidden');
+            viewAngry.classList.remove('hidden');
+            viewAngry.classList.add('animate-bounce-in');
+
+            setTimeout(() => {
+                viewAngry.classList.add('hidden');
+                viewQuestion.classList.remove('hidden');
+                hoverCount = 0; // Reset count
+                
+                // Reset button position logic slightly to prevent it getting stuck
+                noBtn.style.position = 'static'; 
+            }, 3000);
+        }
+
+        // Show Success Mode
+        function showSuccessMode() {
+            viewQuestion.classList.add('hidden');
+            viewAngry.classList.add('hidden');
+            viewSuccess.classList.remove('hidden');
+            startConfetti();
+        }
+
+        // Generate Confetti
+        function startConfetti() {
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff'];
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('animate-confetti');
+                
+                // Random properties
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = -10 + '%';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.width = '10px';
+                confetti.style.height = '10px';
+                confetti.style.animationDelay = Math.random() * 5 + 's';
+                confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                
+                confettiContainer.appendChild(confetti);
+            }
+        }
+
+        // Event Listeners
+        noBtn.addEventListener('mouseenter', moveButton);
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault(); // Prevent clicking on touch devices
+            moveButton();
+        });
+        
+        yesBtn.addEventListener('click', showSuccessMode);
+
+    </script>
+</body>
+</html>
